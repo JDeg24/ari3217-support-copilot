@@ -42,3 +42,16 @@ stream_weeks: 12
 launch_week: 7
 contacts_per_week: 600
 new_intent_max_share: 0.15
+
+# Entry 2, Task 15 Part B. Bitext has no event timestamps.
+holdout:
+  strategy: held_out_styles
+  start_date: null
+  frozen_on: "2026-12-12"
+  data_sha256: dbdc2096e0855c5d90f2468d98fe1415064aa0900b7ac629b01f701bd7b60a1a
+  router:
+    path: frozen/router.json
+    sha256: 676967f1b3ee822a2364888103bdc465505e666dafd4d6d911c88ab7f8fa44ba
+  golden:
+    path: frozen/golden.json
+    sha256: a363075370295eec2d905f3d112b6ef0d8b6da8256ae00d06b3a4f3c80ef9b2f

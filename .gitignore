@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 .venv/
+.venv-macos/
 
 # Downloaded data and generated models
 /data/

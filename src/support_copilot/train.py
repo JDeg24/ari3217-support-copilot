@@ -21,12 +21,18 @@ from .seed import set_seed
 logger = logging.getLogger(__name__)
 
 
-def run_training(config):
-    """Run the notebook's held-out-style baseline and return its results."""
+def prepare_inputs(config):
+    """Keep the notebook RNG sequence identical for every split comparison."""
     data = load_support(config)
     rng = np.random.default_rng(config["seed"])
     systems = make_mock_systems(rng)
     data["q_render"] = [render(question, rng) for question in data.question]
+    return data, systems
+
+
+def run_training(config):
+    """Run the notebook's held-out-style baseline and return its results."""
+    data, systems = prepare_inputs(config)
     splits, duplicates_removed = make_splits(data, config)
 
     train = data.loc[splits["train"]]

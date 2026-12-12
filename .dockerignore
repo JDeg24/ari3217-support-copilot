@@ -1,5 +1,6 @@
 .git
 .venv
+.venv-macos/
 .env
 models
 **/__pycache__

@@ -40,3 +40,37 @@ python monitoring/traffic.py --rate 5 --duration 300
 ```
 
 The script replays support questions from the test split to `POST /predict` at up to five requests per second for five minutes, then prints the number of successful and failed requests. Set `--rate` in requests per second and `--duration` in seconds.
+
+## Entry 2 · Frozen evaluation
+
+Use Python 3.14 and the pinned dependencies from the repository root.
+On the migrated Mac, activate the separate environment with
+`source .venv-macos/bin/activate`. Keep the old Linux environment separate.
+
+```bash
+python -m pip install -c requirements.txt -e '.[dev]'
+python -m support_copilot.holdout
+python -m support_copilot.compare
+```
+
+The loader uses the local processed cache or prepares the v11 CSV from
+[Bitext on Kaggle](https://www.kaggle.com/datasets/bitext/bitext-gen-ai-chatbot-customer-support-dataset)
+(CDLA-Sharing-1.0). Keep the dataset and generated test files out of Git.
+The holdout command reconstructs missing files under `data/frozen/` only
+when their bytes match [the committed SHA-256 values](config/config.yaml).
+It never replaces a changed file. Hashes cover UTF-8 pandas records JSON
+in source or sampled order, without an index or trailing newline.
+The golden test fingerprint begins with `a363075370295eec`.
+
+Bitext has no timestamps. Task 15 Part B holds out keyword (K) and typo (Z)
+questions. The freeze date records file creation only. The diary's request
+for a chronological window still needs lecturer clarification.
+
+Both fits use the same rendered questions, seeded TF-IDF and logistic regression.
+The diagnostic 80/20 split stratifies all rows by intent and counts repeated
+training questions in its test. Discard that model. For the gate, reserve 15%
+of seen styles for diagnostics and halve K/Z by intent for validation and test.
+Remove normalised training matches from all evaluation splits. Entry 2 also
+removes validation matches to the frozen test before sampling up to 60
+conversations per intent. The original `support-train` command reproduces
+Entry 1 without this extra validation filter. Both use the same test rows.
