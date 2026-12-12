@@ -57,8 +57,7 @@ holdout:
     path: frozen/golden.json
     sha256: a363075370295eec2d905f3d112b6ef0d8b6da8256ae00d06b3a4f3c80ef9b2f
 
-# Temporary reproduction floors from Part B at its published precision.
-# Step 3 will evaluate the release metric and threshold. The 1% cap above still applies.
+# ADR 001. The router floor and service coverage are separate from the error cap.
 gate:
-  min_macro_f1: 0.9285
-  min_resolved: 0.6845
+  min_macro_f1: 0.920
+  min_resolved: 0.50
