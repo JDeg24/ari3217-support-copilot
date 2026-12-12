@@ -146,6 +146,14 @@ def bootstrap_intervals(evaluation, seed):
     )
 
 
+def select_threshold(evaluation, golden, config):
+    """Select the notebook operating point from validation conversations alone."""
+    curve = validation_curve(evaluation, golden, config)
+    feasible = curve[curve["wrong answer"] <= config["max_wrong_rate"]]
+    threshold = float(feasible.cost.idxmin() if len(feasible) else curve["wrong answer"].idxmin())
+    return threshold, curve
+
+
 def run_evaluation(data, splits, router, copilot, config):
     """Reproduce the Part B golden sets, threshold and reported outcomes."""
     seed = config["seed"]
@@ -158,9 +166,7 @@ def run_evaluation(data, splits, router, copilot, config):
         predicted, confidence = route(router, conversations.question)
         evaluations[name] = evaluate(conversations, predicted, confidence, copilot)
 
-    curve = validation_curve(evaluations["validation"], golden["validation"], config)
-    feasible = curve[curve["wrong answer"] <= config["max_wrong_rate"]]
-    threshold = float(feasible.cost.idxmin() if len(feasible) else curve["wrong answer"].idxmin())
+    threshold, curve = select_threshold(evaluations["validation"], golden["validation"], config)
     adjusted = {
         name: at_threshold(evaluation, golden[name], threshold)
         for name, evaluation in evaluations.items()

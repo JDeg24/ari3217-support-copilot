@@ -48,6 +48,7 @@ holdout:
   strategy: held_out_styles
   start_date: null
   frozen_on: "2026-12-12"
+  csv_sha256: 6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434
   data_sha256: dbdc2096e0855c5d90f2468d98fe1415064aa0900b7ac629b01f701bd7b60a1a
   router:
     path: frozen/router.json
@@ -55,3 +56,9 @@ holdout:
   golden:
     path: frozen/golden.json
     sha256: a363075370295eec2d905f3d112b6ef0d8b6da8256ae00d06b3a4f3c80ef9b2f
+
+# Temporary reproduction floors from Part B at its published precision.
+# Step 3 will evaluate the release metric and threshold. The 1% cap above still applies.
+gate:
+  min_macro_f1: 0.9285
+  min_resolved: 0.6845

@@ -49,7 +49,15 @@ def load_support(config):
         return pd.read_parquet(cache)
 
     raw = get_raw(config["csv_file"], data_dir / "raw" / "bitext_support", config["kaggle_handle"])
-    data = pd.read_csv(raw).rename(columns={
+    data = pd.read_csv(raw)
+    if set(data.columns) != {"instruction", "response", "flags", "category", "intent"}:
+        raise ValueError("Unexpected Bitext CSV columns")
+    if data.isna().any().any() or any(
+        not data[column].map(lambda value: isinstance(value, str) and bool(value.strip())).all()
+        for column in data
+    ):
+        raise ValueError("Bitext CSV requires non-empty text in every field")
+    data = data.rename(columns={
         "instruction": "question", "response": "answer", "flags": "styles",
     })
     cleaned = data.question.map(pseudonymise)

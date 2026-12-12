@@ -8,3 +8,6 @@ models
 .pytest_cache
 *.ipynb
 data/raw
+build
+data/frozen
+data/clean-check

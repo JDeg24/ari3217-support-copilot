@@ -8,6 +8,7 @@
 # Downloaded data and generated models
 /data/
 models/
+/build/
 
 # Python and notebook artifacts
 __pycache__/

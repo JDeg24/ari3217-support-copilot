@@ -43,6 +43,9 @@ def frozen_inputs(config, *, create=False):
     """Validate generated records and exact file bytes before returning scoring inputs."""
     data, systems = prepare_inputs(config)
     lock = config["holdout"]
+    raw = Path(config["data_dir"]) / "raw" / "bitext_support" / config["csv_file"]
+    if raw.exists():
+        verify(raw, raw.read_bytes(), lock["csv_sha256"])
     verify("Bitext", records(data.drop(columns="q_render")), lock["data_sha256"])
     splits, removed = entry2_splits(data, config)
     frames = test_frames(data, systems, splits, config)

@@ -48,9 +48,10 @@ On the migrated Mac, activate the separate environment with
 `source .venv-macos/bin/activate`. Keep the old Linux environment separate.
 
 ```bash
-python -m pip install -c requirements.txt -e '.[dev]'
-python -m support_copilot.holdout
-python -m support_copilot.compare
+make install
+make freeze
+make compare
+make ci
 ```
 
 The loader uses the local processed cache or prepares the v11 CSV from
@@ -74,3 +75,28 @@ Remove normalised training matches from all evaluation splits. Entry 2 also
 removes validation matches to the frozen test before sampling up to 60
 conversations per intent. The original `support-train` command reproduces
 Entry 1 without this extra validation filter. Both use the same test rows.
+
+### Local quality checks
+
+Make targets run the source in `src/`. Run `make install` again after code changes to refresh the installed CLI. Run `make freeze` once for a fresh checkout. With the data available,
+`make ci` runs lint, tests, validation and the quality gate in sequence.
+Run `make validate` or `make gate` to investigate either stage. The gate
+also validates inputs when run alone. Both commands refuse missing or
+changed frozen files. The CSV hash is checked when the source is present.
+The prepared data hash is always checked, including on cache-only systems.
+
+The router and approved answers learn only from the training partition.
+The handover cutoff minimises validation cost subject to the 1% wrong-answer
+cap. If no cutoff meets the cap, the notebook uses its lowest-error option
+and the gate fails validation quality. Wrong answers and resolutions use
+all golden conversations as the denominator.
+
+For now the two minimum scores use the lower rounding bounds of the notebook's
+0.929 macro-F1 and 68.5% resolved. These are temporary regression checks
+pending the metric decision. The separate wrong-answer cap is 1%. Any
+placeholder leak, order exposure, answer to an unsafe reference or failed
+hostile-input probe blocks release. A failing gate leaves served models untouched.
+
+The Python gate exits with 0 for pass, 1 for a quality or validation failure,
+2 for changed fingerprints and 3 for missing files. Make reports a failed
+recipe with its own nonzero exit code.
