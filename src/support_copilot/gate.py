@@ -3,6 +3,7 @@ import json
 import sys
 
 import pandas as pd
+from scipy.stats import binom
 
 from .copilot import Copilot
 from .evaluate import evaluate, make_golden, select_threshold
@@ -48,6 +49,22 @@ def golden_metrics(golden, result):
     }
 
 
+def operating_point(evaluation, validation, config):
+    original, curve = select_threshold(evaluation, validation, config)
+    policy = config["gate"]["policy"]
+    if policy == "original":
+        return original, curve
+    # Invert the exact one-sided test at the cap for every candidate on the grid.
+    confidence = config["gate"]["confidence"][policy]
+    n = len(validation)
+    wrong = (curve["wrong answer"] * n).round().astype(int)
+    curve["p_at_cap"] = binom.cdf(wrong, n, config["max_wrong_rate"])
+    feasible = curve[curve.p_at_cap < (1 - confidence) / len(curve)]
+    if feasible.empty:
+        raise ValueError("No validation cutoff meets the adjusted error bound")
+    return float(feasible.cost.idxmin()), curve
+
+
 def score_candidate(config):
     data, systems, splits, frames, approved = validated_inputs(config)
     train = data.loc[splits["train"]]
@@ -57,7 +74,7 @@ def score_candidate(config):
 
     validation = make_golden(data, splits["validation"], config["seed"], systems, config)
     unfiltered = evaluate(validation, *route(router, validation.question), copilot)
-    cutoff, curve = select_threshold(unfiltered, validation, config)
+    cutoff, curve = operating_point(unfiltered, validation, config)
 
     test, golden = frames["router"], frames["golden"]
     predicted, confidence = route(router, test.q_render)

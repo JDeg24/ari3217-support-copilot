@@ -61,3 +61,7 @@ holdout:
 gate:
   min_macro_f1: 0.920
   min_resolved: 0.50
+  policy: standard
+  confidence:
+    standard: 0.95
+    fallback: 0.99
