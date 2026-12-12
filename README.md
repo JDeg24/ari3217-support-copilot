@@ -85,18 +85,72 @@ also validates inputs when run alone. Both commands refuse missing or
 changed frozen files. The CSV hash is checked when the source is present.
 The prepared data hash is always checked, including on cache-only systems.
 
-The router and approved answers learn only from the training partition.
-The handover cutoff minimises validation cost subject to the 1% wrong-answer
-cap. If no cutoff meets the cap, the notebook uses its lowest-error option
-and the gate fails validation quality. Wrong answers and resolutions use
-all golden conversations as the denominator.
+The router and approved answers learn from the training partition. See
+[ADR 001](docs/decisions/001-release-gate.md) for the comparison with accuracy,
+the validation-only cutoff rule and the separate release limits. The gate
+requires macro-F1 ≥ 0.920, resolution ≥ 50%, wrong answers ≤ 1% and zero
+safety failures. Rates use all golden conversations as the denominator.
+Missing files, changed hashes and quality failures have distinct Python exit
+codes of 3, 2 and 1 respectively. Make returns its own nonzero code on failure.
 
-For now the two minimum scores use the lower rounding bounds of the notebook's
-0.929 macro-F1 and 68.5% resolved. These are temporary regression checks
-pending the metric decision. The separate wrong-answer cap is 1%. Any
-placeholder leak, order exposure, answer to an unsafe reference or failed
-hostile-input probe blocks release. A failing gate leaves served models untouched.
+[GitHub Actions](.github/workflows/ci.yml) runs the same sequence on pushes and
+pull requests. Compare the [original failure](https://github.com/JDeg24/ari3217-support-copilot/actions/runs/48972401084)
+with the [passing run](https://github.com/JDeg24/ari3217-support-copilot/actions/runs/48972560894).
 
-The Python gate exits with 0 for pass, 1 for a quality or validation failure,
-2 for changed fingerprints and 3 for missing files. Make reports a failed
-recipe with its own nonzero exit code.
+## Entry 2 · Track and serve versions
+
+From the repository root, activate the project environment. Install the
+tracking client in that environment. Keep the full server isolated because
+MLflow 3.17.2 requires an older PyArrow than the pinned project version.
+
+```bash
+python -m pip install -c requirements.txt '.[dev,tracking]'
+python -m venv .venv-macos/tracker
+.venv-macos/tracker/bin/python -m pip install mlflow==3.17.2
+sh tracking-server.sh
+```
+
+The [local tracker](http://127.0.0.1:53217) stores its SQLite database and
+artifacts under ignored `.tracking/`. Keep this directory to retain run
+IDs, versions and aliases. On another platform set `MLFLOW_BIN` to the server
+environment's mlflow executable. Keep the server running for the following
+commands in a second terminal with the project environment active.
+
+```bash
+export PYTHONPATH="$PWD/src"
+make freeze
+make ci
+python -m support_copilot.track random
+python -m support_copilot.track original
+python -m support_copilot.track fallback
+python -m support_copilot.track standard
+```
+
+Each tracking command fits and logs one model. The random run is diagnostic.
+The original policy reproduces the failed gate and exits 1 after logging.
+The fallback and standard runs use a 99% and 95% validation screen respectively.
+For each eligible run use the ID printed by the command. Register the fallback
+first and the standard second. Registry numbers increase on subsequent runs.
+
+```bash
+python -m support_copilot.registry register "$FALLBACK_RUN_ID"
+python -m support_copilot.registry register "$STANDARD_RUN_ID"
+python -m support_copilot.registry show
+python -m support_copilot.registry alias champion "$STANDARD_VERSION"
+SUPPORT_MODEL_ALIAS=champion python -m uvicorn support_copilot.api:app --host 127.0.0.1 --port 53218
+```
+
+Check the served version in another terminal.
+
+```bash
+curl -fsS http://127.0.0.1:53218/ready
+curl -fsS -H 'Content-Type: application/json' -d '{"question":"please help me with delivery options"}' http://127.0.0.1:53218/predict
+```
+
+Only the project owner moves `champion` after checking the gate and run lineage.
+This is a procedural rule on the single-user tracker. To roll back, run
+`python -m support_copilot.registry alias champion "$FALLBACK_VERSION"`,
+restart the API and repeat both requests. The process resolves a single
+version at startup and uses the associated run's approved answers, seeded
+systems and cutoff. A registry load error stops startup. Without
+`SUPPORT_MODEL_ALIAS`, the original file-based Entry 1 API remains available.

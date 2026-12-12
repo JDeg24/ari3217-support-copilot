@@ -26,3 +26,23 @@ Keep the **1% wrong-answer cap** on all 1,620 golden conversations, at most 16 e
 The original validation cost rule chose confidence 0.76 and passed validation with 12 wrong answers in 1,543. It failed the golden test with 28 wrong in 1,620. Keep this failure as the first CI run.
 
 Before evaluating alternatives, set the following policy. Continue to minimise the supplied validation cost on the same 50 cutoffs. Require a one-sided exact binomial upper limit below 1% with a Bonferroni correction across the grid. Use 95% simultaneous coverage for standard operation and 99% for a more conservative fallback. Reject if no cutoff qualifies. Both policies must independently pass the same release checks. Neither changes training. The limits are screening rules under a binomial assumption. Shared templates, balanced sampling and prior exposure to the benchmark preclude a population safety claim. Revisit the assumptions with a fresh audited sample.
+
+## Verification
+
+The [original policy](https://github.com/JDeg24/ari3217-support-copilot/actions/runs/48972401084)
+failed the 1% limit. The [standard policy](https://github.com/JDeg24/ari3217-support-copilot/actions/runs/48972560894)
+selected 0.90 and passed with 12 wrong and 960 resolved in 1,620. Resolution
+fell from 70.49% to 59.26%. Both passing policies would fail the former
+68.45% reproduction check. The fallback at 0.92 resolved 916 and answered
+eight wrongly. The standard policy's 95% bootstrap interval for wrong answers
+was 0.37%–1.17%, so the point estimate passing does not certify the true rate.
+The fallback interval was 0.19%–0.86%. These describe synthetic conversations.
+
+Tracked replay at commit `7ea1a80f9801b5532c19bf56fd0253db5c449191` in the
+local support-copilot-entry-2 experiment used the following runs.
+
+| Policy | Run ID |
+| --- | --- |
+| Original | `1236ec76ddd74ce7b305f3d5fbd04b39` |
+| Standard | `5486aa8560d24780841b0aa070afd989` |
+| Fallback | `9708c930390d49abb58526133d70cf94` |
