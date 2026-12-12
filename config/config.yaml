@@ -65,3 +65,8 @@ gate:
   confidence:
     standard: 0.95
     fallback: 0.99
+
+mlflow:
+  tracking_uri: http://127.0.0.1:53217
+  experiment: support-copilot-entry-2
+  model_name: support-copilot-router

@@ -65,7 +65,7 @@ def operating_point(evaluation, validation, config):
     return float(feasible.cost.idxmin()), curve
 
 
-def score_candidate(config):
+def fit_candidate(config):
     data, systems, splits, frames, approved = validated_inputs(config)
     train = data.loc[splits["train"]]
     router = fit_router(train.q_render, train.intent, config)
@@ -88,6 +88,11 @@ def score_candidate(config):
         **golden_metrics(golden, result),
         "probe_failures": probe_failures(router, copilot, cutoff),
     }
+    return report, errors, router, approved, train, test, predicted, curve, result
+
+
+def score_candidate(config):
+    report, errors, *_ = fit_candidate(config)
     return report, errors
 
 

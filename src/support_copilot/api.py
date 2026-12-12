@@ -16,11 +16,17 @@ from .metrics import INPUTS, LATENCY, PREDICTIONS
 config = load_config()
 setup_logging(config["log_level"])
 logger = logging.getLogger(__name__)
-MODEL_VERSION = os.environ.get("MODEL_VERSION", "dev")
+alias = os.environ.get("SUPPORT_MODEL_ALIAS")
+if alias:
+    from .registry import load_service
 
-service_path = config["model_path"].with_suffix(".service.joblib")
-service = joblib.load(service_path)
-logger.info("Loaded service model from %s", service_path)
+    service = load_service(config, alias)
+    MODEL_VERSION = service["version"]
+else:
+    service_path = config["model_path"].with_suffix(".service.joblib")
+    service = joblib.load(service_path)
+    MODEL_VERSION = os.environ.get("MODEL_VERSION", "dev")
+logger.info("Loaded model version %s, alias %s", MODEL_VERSION, alias)
 
 app = FastAPI(title="Task 15 Support Copilot")
 
@@ -32,6 +38,13 @@ class ChatMessage(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready():
+    return {"version": MODEL_VERSION, "alias": alias, "run_id": service.get("run_id"),
+            "handover_cutoff": service["threshold"]}
+
 
 @app.get("/metrics")
 def metrics():
@@ -61,6 +74,7 @@ def predict(message: ChatMessage):
     PREDICTIONS.inc()
     INPUTS.observe(question_words)
     return {
+        "model_version": MODEL_VERSION,
         "intent": intent,
         "confidence": confidence,
         "action": reply["action"],

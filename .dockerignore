@@ -11,3 +11,6 @@ data/raw
 build
 data/frozen
 data/clean-check
+.tracking
+mlruns
+mlflow.db*

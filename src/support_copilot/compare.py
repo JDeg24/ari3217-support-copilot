@@ -9,11 +9,15 @@ from .holdout import frozen_inputs
 from .intentrouting import fit_router, route, scores
 
 
-def compare(config):
-    data, _, splits, _, frames = frozen_inputs(config)
-    random_train, random_test = train_test_split(
+def random_split(data, config):
+    return train_test_split(
         data.index, test_size=0.2, stratify=data.intent, random_state=config["seed"],
     )
+
+
+def compare(config):
+    data, _, splits, _, frames = frozen_inputs(config)
+    random_train, random_test = random_split(data, config)
     rows = []
     # The random fit is diagnostic only. Never reuse it for the gate or serving.
     for name, train_ids, test in [

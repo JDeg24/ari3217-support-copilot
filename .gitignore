@@ -21,3 +21,8 @@ __pycache__/
 
 # macOS metadata
 .DS_Store
+
+# Local MLflow records and artifacts
+/.tracking/
+/mlruns/
+/mlflow.db*
