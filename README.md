@@ -154,3 +154,38 @@ restart the API and repeat both requests. The process resolves a single
 version at startup and uses the associated run's approved answers, seeded
 systems and cutoff. A registry load error stops startup. Without
 `SUPPORT_MODEL_ALIAS`, the original file-based Entry 1 API remains available.
+
+### Simulate an unseen policy
+
+With the local tracker active, a clean checkout and a passing champion, run the
+following from the project root. The plotting command uses the separate server
+environment's Matplotlib installation.
+
+```bash
+export PYTHONPATH="$PWD/src"
+python -m support_copilot.drift --output data/drift
+.venv-macos/tracker/bin/python monitoring/plot_drift.py data/drift/champion_cutoff.csv data/drift/weekly
+```
+
+[Version 1 model card](docs/model_card.md) · [Weekly results](docs/weekly-drift.png)
+
+The stress test removes check_refund_policy from router training and replays
+600 conversations per simulated week, sampled with replacement from both
+test pools. It uses the same stream for the notebook's 0.80 cutoff and the
+champion's 0.92 cutoff. The registered model itself knows all 27 intents.
+The missing topic appears in week 7 at 5%, rises to 10% and then reaches 15%.
+Questions on that topic require a person in this scenario.
+
+Input PSI compares the weekly proportions of questions with and without
+the case-insensitive substring “refund” to the average mix in weeks 1–6.
+Predicted-intent PSI tracks the router's output distribution separately.
+Both add 0.0001 per bin, following the notebook. Macro-F1 averages over
+true labels present each week, including the new intent from week 7.
+All simulated contacts have labels. In operation an audit must supply them.
+
+In the 0.92 replay, input PSI stayed below 0.006 before launch. A provisional
+0.05 alert first fired in week 8 at 0.0512. The 0.10 output alert followed
+in week 9 at 0.2310, alongside 12 wrong answers. The audit already showed
+macro-F1 below 0.920 in week 7. A single keyword misses other topics and
+spelling variants. The thresholds require calibration on fresh traffic.
+MLflow run `b7f6d24749f240acba62654b10b90c31` records the simulation.
