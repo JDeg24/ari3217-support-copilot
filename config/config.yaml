@@ -1,0 +1,44 @@
+# Settings from part 0:
+
+# The data has no time axis: every split below is by language style, not by date.
+seed: 3217
+kaggle_handle: "bitext/bitext-gen-ai-chatbot-customer-support-dataset"
+csv_file: "Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv"
+data_dir: data
+model_path: models/router.joblib
+
+# conversation context for the golden set (assumptions — vary them in task C3)
+style_sweep: ["I", "C", "P", "W", "E", "Q", "Z", "K"]
+unseen_styles: ["K", "Z"]
+seen_test_share: 0.15
+gold_per_intent: 60
+logreg_c: 10.0
+n_jobs: 1
+k_kb: 2
+
+# business constants (assumptions — task C3)
+p_logged_in: 0.75
+p_ref_unknown: 0.10
+p_ref_foreign: 0.10
+handover_intents: ["contact_human_agent", "complaint"]
+answer_groups:
+  - ["check_invoice", "get_invoice"]
+  - ["change_shipping_address", "set_up_shipping_address"]
+
+
+contacts_per_month: 40000
+cost_handover_eur: 4.0
+cost_wrong_answer_eur: 25.0
+cost_bot_answer_eur: 0.02
+max_wrong_rate: 0.01
+tokens_per_char: 0.25
+eur_per_m_input: 2.50
+eur_per_m_output: 10.00
+answer_tokens: 250
+
+# drift simulation: no time axis exists, so Section 7 simulates twelve weeks of traffic
+drift_intent: "check_refund_policy"
+stream_weeks: 12
+launch_week: 7
+contacts_per_week: 600
+new_intent_max_share: 0.15

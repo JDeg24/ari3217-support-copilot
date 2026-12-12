@@ -1,0 +1,21 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.venv/
+
+# Downloaded data and generated models
+/data/
+models/
+
+# Python and notebook artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.ipynb_checkpoints/
+
+# macOS metadata
+.DS_Store
