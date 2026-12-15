@@ -1,6 +1,6 @@
 # Support Copilot Router — Model Card ([Version 1](http://127.0.0.1:53217/#/models/support-copilot-router/versions/1) · champion)
 
-ARI3217 · Task 15 · Julian Degiorgio · 12 Dec 2026  |  [Public Card](https://github.com/JDeg24/ari3217-support-copilot/blob/main/docs/model_card.md)  ·  [Commit 7ea1a80](https://github.com/JDeg24/ari3217-support-copilot/commit/7ea1a80f9801b5532c19bf56fd0253db5c449191)  ·  [ADR 001](https://github.com/JDeg24/ari3217-support-copilot/blob/main/docs/decisions/001-release-gate.md)  ·  [Config](https://github.com/JDeg24/ari3217-support-copilot/blob/main/config/config.yaml)
+ARI3217 · Task 15 · Julian Degiorgio · 12 Dec 2026 (rev. 15 Dec 2026)  |  [Public Card](https://github.com/JDeg24/ari3217-support-copilot/blob/main/docs/model_card.md)  ·  [Commit 7ea1a80](https://github.com/JDeg24/ari3217-support-copilot/commit/7ea1a80f9801b5532c19bf56fd0253db5c449191)  ·  [ADR 001](https://github.com/JDeg24/ari3217-support-copilot/blob/main/docs/decisions/001-release-gate.md)  ·  [Config](https://github.com/JDeg24/ari3217-support-copilot/blob/main/config/config.yaml)
 
 MLflow Registry: `models:/support-copilot-router@champion`  →  Version 1  |  Run ID: `9708c930390d49abb58526133d70cf94`  |  Handbook: 2026-10
 
@@ -29,6 +29,8 @@ Prohibited uses & EU AI Act (Art. 50): Classified as limited risk (provider and 
 | Agent handovers | 1,620 chats | 696 (42.96%) | 648 (40.00%) | Budget staff for ~43% escalation rate |
 | Safety checks | 1,620 + 5 probes | 0 leaks / exposures / failures | 0 leaks / exposures / failures | Zero tolerance (= 0) |
 | Est. daily cost (40k/mo) | 30-day model | €2,471.18/day (€1.85/chat) | €2,396.25/day (€1.80/chat) | +€74.93/day for 4 fewer errors per 1,620 |
+
+**Release rule vs champion choice (peer-review revision):** The formal CI gate checks the observed ≤ 1.00% wrong-answer limit, so both cutoffs passed (`v2`: 0.74%, `v1`: 0.49%). I chose `0.92` (`v1`) for `@champion` because its 95% upper confidence bound stayed below 1% (0.86% vs 1.17%), accepting 48 additional handovers (44 fewer resolutions, +€74.93/day) per 1,620 test chats for 4 fewer errors.
 
 ## 4. Limitations & Untested Populations
 
@@ -65,8 +67,8 @@ curl -fsS http://127.0.0.1:53218/ready   # expect version="1", run_id="9708c930�
 curl -fsS -H 'Content-Type: application/json' -d '{"question":"please help me with delivery options"}' http://127.0.0.1:53218/predict   # expect confidence≈0.9158, action="handover", reason="R5 low confidence"
 ```
 
-| Peer Review Check (Swap with 1 Classmate) | Key Question Checked | Status / Notes |
+| Peer Review Check (Swapped with Daniel Briffa · 15 Dec 2026) | Key Question Checked | Status / Notes |
 | --- | --- | --- |
-| Manager | Are 42.96% handover workload & €2,471/day cost clear for staffing? | Pending classmate swap |
-| Regulator | Are synthetic data, SHA-256 lineage, Art. 50 disclosure & prohibited uses clear? | Pending classmate swap |
-| Engineer on call | Can I execute & verify rollback at 3 a.m. from Section 6 alone? | Pending classmate swap |
+| Manager | Are 42.96% handover workload & €2,471/day cost clear for staffing? | **Reviewed & revised (prioritised gap):** Added release-rule vs champion-choice note under Section 3 clarifying both cutoffs passed the observed 1% gate and v1 was chosen for its sub-1% upper CI bound (0.86% vs 1.17%), justifying +48 handovers/1,620 chats (+€74.93/day). |
+| Regulator | Are synthetic data, SHA-256 lineage, Art. 50 disclosure & prohibited uses clear? | **Reviewed (limits clear):** Noted for production hardening: separate prototype vs future authenticated profile access, label Art. 50 disclosure as planned, and specify Postgres transcript retention/access. |
+| Engineer on call | Can I execute & verify rollback at 3 a.m. from Section 6 alone? | **Reviewed (probe verified):** Delivery-options probe (0.9158) confirmed useful; noted for production hardening: add local environment preflight check and explicit stop/escalation condition if `/ready` or `/predict` fails. |
