@@ -189,3 +189,30 @@ in week 9 at 0.2310, alongside 12 wrong answers. The audit already showed
 macro-F1 below 0.920 in week 7. A single keyword misses other topics and
 spelling variants. The thresholds require calibration on fresh traffic.
 MLflow run `b7f6d24749f240acba62654b10b90c31` records the simulation.
+
+## Entry 3 · knowledge and context
+
+[ADR 0001](docs/decisions/0001-knowledge.md) records the questions and model.
+After `make install` and `make freeze`, run `make kg-check` or the full `make ci`.
+The build reads training categories, the original handbook, approved slot rules,
+group and policy settings and the versioned amendment in kg/release.json.
+SHACL and three SPARQL checks protect the sorted N-Triples store. A passing
+main run publishes that exact store with its SHA-256 on a new knowledge release.
+
+To reproduce the frozen experiment use the kg-v1.0 checkout with the tracking
+extra and local server described above. Run
+`python -m support_copilot.ablation`. Read build/results.csv, build/paired.csv
+and build/knowledge.json. The three runs use the same frozen K/Z conversations,
+training-only library, predictions and Part B zero cutoff. This isolates context
+before confidence screening. The operational gate and MLflow aliases stay unchanged.
+Both retrieval modes allow two sections plus the same contact block. This differs
+from the notebook where only the routed method received that block. Section hits
+use the original true-intent mapping regardless of eventual handover.
+
+On a reviewed change, increment the knowledge version, validate it on a PR
+and verify the release after merge. Regenerate routes and the BM25 object from
+the same checked graph. The in-memory index disappears with the process. There
+are no stored embeddings. The graph experiment does not promote a serving model.
+For rollback, rebuild in a clean checkout of the earlier tag, compare
+`shasum -a 256 build/support.nt` with that release and recheck the affected fact.
+Repeat at the current tag before using it again.

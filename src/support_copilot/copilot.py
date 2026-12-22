@@ -36,11 +36,11 @@ def check_reference(question, customer_id, systems):
     return "verified", order
 
 
-def fill(answer, question, customer_id, order, sections, systems):
+def fill(answer, question, customer_id, order, sections, systems, handbook=HANDBOOK):
     """Fill placeholders using the notebook's declared sources."""
     entities = extract(question)
     profile = systems.customer_lookup.get(customer_id) if customer_id else None
-    facts = {key: value for section in sections for key, value in HANDBOOK[section]["slots"].items()}
+    facts = {key: value for section in sections for key, value in handbook[section]["slots"].items()}
     unfilled, used = [], set()
 
     def value(slot):
@@ -110,7 +110,7 @@ class Copilot:
             return {"action": "handover", "reason": "R4 no approved answer"}
         # The unsafe branch exists for the notebook's historical-answer comparison.
         for template in (options if safe else options[:1]):
-            text, unfilled, used = fill(template, conv.question, customer_id, order, sections, self.systems)
+            text, unfilled, used = fill(template, conv.question, customer_id, order, sections, self.systems, self.knowledge.handbook)
             if not unfilled:
                 break
         if unfilled and safe:

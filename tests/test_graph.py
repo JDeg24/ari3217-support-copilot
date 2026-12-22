@@ -42,3 +42,21 @@ def test_second_load_identical(graph, bitext_data):
     build(data.loc[~data.styles.str.contains("[KZ]")], config,
           {"version": "1.0", "source": "fixture", "changes": []}, graph)
     assert serialize(graph) == before
+
+
+def test_common_budget_and_updated_handbook(graph):
+    from rdflib import Literal
+    from support_copilot.ablation import ComparedKnowledge
+
+    fact = iri("Fact", "contact/customer support hours")
+    graph.set((fact, S.value, Literal("Revised hours")))
+    routes, groups, handover, handbook = tables(graph)
+    kb = ComparedKnowledge({"track_order": {"specific": None, "generic": "{{Customer Support Hours}}"}},
+                           groups, 2, routes=routes, handbook=handbook)
+    conv = SimpleNamespace(question="track order", customer_id=None)
+    bot = Copilot(SimpleNamespace(), kb, {"handover_intents": handover})
+    for mode in ("plain", "routed"):
+        sections = kb.context_sections(conv.question, "track_order", mode)
+        assert "contact" in sections and len(sections) <= 3
+        assert bot.reply(conv, "track_order", 1.0, context=mode)["text"] == "Revised hours"
+    assert bot.reply(conv, "track_order", 1.0, context="none")["action"] == "handover"
