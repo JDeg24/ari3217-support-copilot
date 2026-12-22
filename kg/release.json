@@ -5,6 +5,7 @@
     {
       "section": "contact",
       "slot": "customer support hours",
+      "source": "handbook",
       "value": "Monday to Saturday, 08:00–19:00 CET"
     }
   ]
