@@ -1,0 +1,18 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix s: <https://shop.example/support/> .
+
+s:IntentShape a sh:NodeShape ;
+    sh:targetClass s:Intent ;
+    sh:property [ sh:path s:section ; sh:minCount 1 ; sh:class s:Section ] ;
+    sh:property [ sh:path s:action ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in (s:answer s:handover) ] .
+
+s:SlotShape a sh:NodeShape ;
+    sh:targetClass s:Slot ;
+    sh:property [ sh:path s:source ; sh:minCount 1 ; sh:class s:Source ;
+                  sh:message "Every approved slot needs a declared source." ] .
+
+s:FactShape a sh:NodeShape ;
+    sh:targetClass s:Fact ;
+    sh:property [ sh:path s:slot ; sh:minCount 1 ; sh:maxCount 1 ; sh:class s:Slot ] ;
+    sh:property [ sh:path s:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] .

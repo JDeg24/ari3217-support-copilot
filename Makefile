@@ -24,4 +24,8 @@ validate:
 gate:
 	$(PYTHON) -m support_copilot.gate
 
-ci: lint test validate gate
+ci: lint kg-check test validate gate
+
+.PHONY: kg-check
+kg-check:
+	$(PYTHON) -m support_copilot.graph

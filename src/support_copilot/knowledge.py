@@ -103,14 +103,16 @@ def build_answer_library(data, train_rows):
 
 
 class KnowledgeBase:
-    def __init__(self, approved, answer_groups, k_kb):
+    def __init__(self, approved, answer_groups, k_kb, *, routes=None, handbook=None):
+        self.routes = INTENT_SECTIONS if routes is None else routes
+        self.handbook = HANDBOOK if handbook is None else handbook
         self.approved = approved
         self.k_kb = k_kb
         self.group_of = {intent: "|".join(sorted(group)) for group in answer_groups for intent in group}
-        self.section_names = list(HANDBOOK)
+        self.section_names = list(self.handbook)
         self.bm25 = BM25Okapi([
             re.findall(r"\w+", (section["title"] + " " + section["text"]).lower())
-            for section in HANDBOOK.values()
+            for section in self.handbook.values()
         ])
 
     def group(self, intent):
@@ -120,12 +122,12 @@ class KnowledgeBase:
         taxonomy = (
             data.groupby("intent").category.first().to_frame()
             .assign(
-                sections=lambda frame: frame.index.map(lambda intent: ", ".join(INTENT_SECTIONS[intent])),
+                sections=lambda frame: frame.index.map(lambda intent: ", ".join(self.routes[intent])),
                 action=lambda frame: np.where(frame.index.isin(handover_intents), "hand over (policy)", "answer"),
                 answer_group=lambda frame: frame.index.map(self.group),
             )
         )
-        if set(INTENT_SECTIONS) != set(taxonomy.index):
+        if set(self.routes) != set(taxonomy.index):
             raise ValueError("Every intent must route to a handbook section")
         return taxonomy
 
@@ -135,4 +137,4 @@ class KnowledgeBase:
         if mode == "plain":
             scores = self.bm25.get_scores(re.findall(r"\w+", question.lower()))
             return [self.section_names[i] for i in np.argsort(-scores)[:self.k_kb]]
-        return INTENT_SECTIONS[predicted] + ["contact"]
+        return self.routes[predicted] + ["contact"]
