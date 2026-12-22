@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff==0.17.7"]
+dev = ["rdflib==7.1.4", "pyshacl==0.30.1", "pytest>=8", "ruff==0.17.7"]
 tracking = ["mlflow-skinny==3.17.2", "skops==0.16.0"]
 notebook = ["ipykernel", "jinja2", "matplotlib"]
 
